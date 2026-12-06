@@ -1,1 +1,595 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REFEREE SIMULATOR</title>
+<style>
+:root {
+  --bg:#10151e;
+  --panel:#1b2432;
+  --panel2:#242f40;
+  --gold:#e8b94f;
+  --text:#f4f5f7;
+  --muted:#a6b0c0;
+  --green:#54c58a;
+  --red:#e47777;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:24px 18px;
+  background:linear-gradient(135deg,#202d40,#111722);
+  border-bottom:2px solid var(--gold);
+}
+.brand {
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:4px;
+  font-weight:bold;
+}
+h1 { margin:9px 0 4px; font-size:27px; }
+.subtitle { color:var(--muted); font-size:13px; }
+main { max-width:760px; margin:auto; padding:16px; }
+.card {
+  background:var(--panel);
+  border:1px solid #344154;
+  border-radius:13px;
+  padding:16px;
+  margin-bottom:15px;
+}
+h2 { font-size:18px; margin:0 0 13px; }
+h3 { margin:0 0 9px; font-size:16px; }
+.muted { color:var(--muted); font-size:13px; line-height:1.5; }
+.gold { color:var(--gold); }
+button {
+  width:100%;
+  border:0;
+  border-radius:9px;
+  padding:14px;
+  background:var(--gold);
+  color:#171b22;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+  margin-top:9px;
+}
+button.secondary {
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid #46546a;
+}
+button:disabled { opacity:.5; }
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat {
+  background:var(--panel2);
+  padding:12px;
+  border-radius:9px;
+}
+.stat small { color:var(--muted); display:block; }
+.stat strong { font-size:22px; display:block; margin-top:5px; }
+.bar {
+  height:6px;
+  background:#39465a;
+  border-radius:9px;
+  margin-top:8px;
+  overflow:hidden;
+}
+.bar span {
+  display:block;
+  height:100%;
+  background:var(--gold);
+}
+.event {
+  border-left:3px solid var(--gold);
+  padding-left:12px;
+  margin:15px 0;
+}
+.choice {
+  background:var(--panel2);
+  border:1px solid #46546a;
+  border-radius:10px;
+  padding:13px;
+  margin-top:10px;
+  cursor:pointer;
+}
+.choice:active { border-color:var(--gold); }
+.choice strong { display:block; margin-bottom:6px; }
+.choice p { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
+.choice:hover { border-color:var(--gold); }
+.tag {
+  display:inline-block;
+  font-size:11px;
+  color:var(--gold);
+  border:1px solid #8c7135;
+  padding:4px 8px;
+  border-radius:20px;
+  margin-bottom:10px;
+}
+.log {
+  border-bottom:1px solid #344154;
+  padding:10px 0;
+  font-size:13px;
+  line-height:1.5;
+}
+.log:last-child { border:0; }
+.hidden { display:none; }
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">BASKETBALL MANAGEMENT</div>
+  <h1>REFEREE SIMULATOR</h1>
+  <div class="subtitle">Tu carrera. Tus decisiones. Tu camino.</div>
+</header>
+
+<main>
+
+<section id="home">
+  <div class="card">
+    <span class="tag">MODO CARRERA</span>
+    <h2>Convertite en árbitro profesional</h2>
+    <p class="muted">
+      Empezás desde cero en el arbitraje uruguayo.
+      Tu objetivo es crecer, ganar experiencia y llegar
+      a las máximas categorías.
+    </p>
+    <p class="muted">
+      Cada decisión tendrá consecuencias. Algunas oportunidades
+      te harán crecer, pero también pueden perjudicar otros
+      aspectos de tu carrera.
+    </p>
+    <button onclick="newCareer()">COMENZAR CARRERA</button>
+    <button class="secondary" id="continueBtn" onclick="continueCareer()">
+      CONTINUAR PARTIDA
+    </button>
+  </div>
+  <div class="card">
+    <h3>Tu camino</h3>
+    <p class="muted">
+      Formativas → Liga de Desarrollo → Tercera →
+      Segunda → Primera → Internacional FIBA.
+    </p>
+    <p class="muted">
+      Universo ficticio inspirado en el arbitraje uruguayo.
+      No representa designaciones ni decisiones oficiales de FUBB.
+    </p>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="card">
+    <div class="tag" id="category">FORMATIVAS</div>
+    <h2 id="playerName">Árbitro</h2>
+    <p class="muted" id="weekLabel">Semana 1</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="card">
+    <h2>Agenda de la semana</h2>
+    <div id="eventArea"></div>
+  </div>
+
+  <div class="card">
+    <h2>Historial de carrera</h2>
+    <div id="history"></div>
+  </div>
+
+  <button class="secondary" onclick="backHome()">VOLVER AL MENÚ</button>
+  <button class="secondary" onclick="resetCareer()">REINICIAR CARRERA</button>
+</section>
+
+</main>
+
+<footer>
+  REFEREE SIMULATOR · VERSIÓN 1.0
+</footer>
+
+<script>
+const initialState = {
+  name: "Árbitro",
+  week: 1,
+  day: 0,
+  rules: 20,
+  mechanics: 20,
+  control: 20,
+  fitness: 50,
+  professional: 30,
+  reputation: 0,
+  xp: 0,
+  money: 0,
+  matches: 0,
+  category: 0,
+  history: []
+};
+
+const categories = [
+  "FORMATIVAS",
+  "LIGA DE DESARROLLO",
+  "TERCERA",
+  "SEGUNDA",
+  "PRIMERA",
+  "INTERNACIONAL FIBA"
+];
+
+const events = [
+{
+ title:"Una invitación especial",
+ description:"Recibís una invitación para una clínica de formación FIBA. Al día siguiente tenés un partido por la mañana.",
+ choices:[
+  {
+   title:"A — Asistir a la clínica",
+   desc:"Ganás formación y contactos, pero llegás con menos descanso al partido.",
+   effects:{xp:35,rules:8,fitness:-12,money:-5}
+  },
+  {
+   title:"B — Rechazar la invitación",
+   desc:"Priorizás el descanso y la preparación para tu partido.",
+   effects:{fitness:10,professional:3,xp:-8}
+  }
+ ]
+},
+{
+ title:"Una designación extra",
+ description:"Te ofrecen arbitrar un segundo partido el mismo día. Es una buena oportunidad, pero venís de una semana exigente.",
+ choices:[
+  {
+   title:"A — Aceptar el partido",
+   desc:"Más experiencia y dinero, a costa del desgaste físico.",
+   effects:{xp:20,fitness:-12,money:20,matches:1}
+  },
+  {
+   title:"B — Rechazarlo y descansar",
+   desc:"Cuidás tu preparación, aunque perdés una oportunidad de sumar experiencia.",
+   effects:{fitness:12,xp:-5,professional:2}
+  }
+ ]
+},
+{
+ title:"Un compañero con dificultades",
+ description:"Tu compañero está teniendo problemas para controlar el partido. Tenés que decidir cómo actuar.",
+ choices:[
+  {
+   title:"A — Hablarlo y acordar criterios",
+   desc:"Fortalecés el trabajo en equipo, aunque requiere tiempo y diálogo.",
+   effects:{professional:8,control:4,xp:5}
+  },
+  {
+   title:"B — Mantener tu propio criterio",
+   desc:"Priorizás tu lectura del partido, pero puede quedar una diferencia entre ustedes.",
+   effects:{control:7,professional:-5,reputation:2}
+  },
+  {
+   title:"C — Evitar la discusión",
+   desc:"No generás un conflicto inmediato, pero el problema puede continuar.",
+   effects:{professional:-3,control:-3,fitness:2}
+  }
+ ]
+},
+{
+ title:"Una oportunidad de ascenso",
+ description:"Te ofrecen probarte en una categoría superior. Sabés que el nivel de exigencia será mayor.",
+ choices:[
+  {
+   title:"A — Aceptar el desafío",
+   desc:"Podés ganar experiencia importante, aunque la exigencia será mayor.",
+   effects:{xp:25,control:5,reputation:5,fitness:-8}
+  },
+  {
+   title:"B — Esperar una oportunidad futura",
+   desc:"Preferís consolidarte en tu categoría actual.",
+   effects:{professional:5,fitness:5,xp:-5}
+  }
+ ]
+},
+{
+ title:"Un curso de reglamento",
+ description:"Se organiza una jornada intensiva de actualización reglamentaria. Coincide con tu tiempo libre.",
+ choices:[
+  {
+   title:"A — Participar",
+   desc:"Mejorás tus conocimientos, pero sacrificás tiempo de descanso.",
+   effects:{rules:10,xp:18,fitness:-5,money:-8}
+  },
+  {
+   title:"B — Estudiar por tu cuenta",
+   desc:"Avanzás a tu ritmo y conservás tiempo libre, aunque perdés el intercambio con otros árbitros.",
+   effects:{rules:5,fitness:5,xp:5}
+  }
+ ]
+},
+{
+ title:"Una evaluación complicada",
+ description:"Un evaluador cuestiona una decisión que tomaste durante el partido.",
+ choices:[
+  {
+   title:"A — Escuchar y analizar la devolución",
+   desc:"Mostrás apertura a mejorar, aunque debés revisar tu actuación.",
+   effects:{professional:8,rules:4,xp:10}
+  },
+  {
+   title:"B — Defender tu decisión con argumentos",
+   desc:"Explicás tu lectura de la jugada, pero podés dar una imagen poco receptiva.",
+   effects:{control:4,professional:-5,reputation:-3}
+  },
+  {
+   title:"C — Pedir que revisen la jugada juntos",
+   desc:"Buscás una devolución concreta y fundamentada.",
+   effects:{rules:6,professional:5,xp:8}
+  }
+ ]
+},
+{
+ title:"Un torneo fuera de tu ciudad",
+ description:"Te invitan a arbitrar un torneo de fin de semana. La remuneración es buena, pero implica viajar y perder tiempo de preparación.",
+ choices:[
+  {
+   title:"A — Aceptar el viaje",
+   desc:"Sumás partidos y dinero, con un costo físico y de tiempo.",
+   effects:{xp:22,money:35,fitness:-12,matches:2}
+  },
+  {
+   title:"B — Quedarte y entrenar",
+   desc:"Priorizás tu preparación física y técnica.",
+   effects:{fitness:12,mechanics:5,xp:-5}
+  }
+ ]
+},
+{
+ title:"La preparación física",
+ description:"Tenés una prueba física importante dentro de pocos días. Un amigo te invita a salir la noche anterior.",
+ choices:[
+  {
+   title:"A — Quedarte descansando",
+   desc:"Llegás en mejores condiciones a la prueba, pero te perdés el encuentro.",
+   effects:{fitness:12,professional:4}
+  },
+  {
+   title:"B — Salir un rato",
+   desc:"Disfrutás el encuentro, pero sacrificás algo de descanso.",
+   effects:{fitness:-8,professional:-2}
+  }
+ ]
+},
+{
+ title:"Una designación importante",
+ description:"Te ofrecen un partido de mucha exposición. Puede ser una gran oportunidad para mostrar tu nivel.",
+ choices:[
+  {
+   title:"A — Aceptar",
+   desc:"Sumás experiencia y exposición, con mayor presión.",
+   effects:{xp:25,reputation:7,control:4,fitness:-6,matches:1}
+  },
+  {
+   title:"B — No aceptar esta vez",
+   desc:"Preferís esperar a estar mejor preparado.",
+   effects:{fitness:7,professional:3,xp:-5}
+  }
+ ]
+},
+{
+ title:"Un error de comunicación",
+ description:"Durante un partido, vos y tu compañero interpretan de manera diferente una situación. El desacuerdo queda expuesto.",
+ choices:[
+  {
+   title:"A — Conversarlo después del partido",
+   desc:"Buscás corregir el problema y mejorar la coordinación.",
+   effects:{mechanics:7,professional:6,xp:6}
+  },
+  {
+   title:"B — Mantener tu postura",
+   desc:"Defendés tu interpretación, pero puede afectar el vínculo.",
+   effects:{control:5,professional:-6,reputation:-2}
+  }
+ ]
+},
+{
+ title:"Una oportunidad económica",
+ description:"Te ofrecen arbitrar un torneo privado que paga muy bien, pero coincide con una capacitación.",
+ choices:[
+  {
+   title:"A — Elegir el torneo",
+   desc:"Ganás dinero y experiencia práctica, pero perdés formación.",
+   effects:{money:40,xp:15,rules:-5,fitness:-7,matches:2}
+  },
+  {
+   title:"B — Elegir la capacitación",
+   desc:"Mejorás tus conocimientos, pero dejás pasar el ingreso extra.",
+   effects:{rules:9,xp:20,money:-10,professional:3}
+  }
+ ]
+},
+{
+ title:"Una semana de mucho trabajo",
+ description:"Tenés varios compromisos personales y deportivos. Debés organizar tu agenda.",
+ choices:[
+  {
+   title:"A — Priorizar el arbitraje",
+   desc:"Cumplís con tus compromisos arbitrales, pero reducís tu tiempo personal.",
+   effects:{professional:7,xp:12,fitness:-8}
+  },
+  {
+   title:"B — Reducir la carga",
+   desc:"Cuidás tu equilibrio personal, aunque perdés algo de actividad.",
+   effects:{fitness:10,xp:-8,professional:-2}
+  }
+ ]
+}
+];
+
+let state = null;
+
+function save() {
+  localStorage.setItem("refereeSimulatorSave",JSON.stringify(state));
+}
+
+function newCareer() {
+  if(!confirm("¿Comenzar una nueva carrera?")) return;
+  state = structuredClone(initialState);
+  state.history = [];
+  state.name = prompt("¿Cómo se llamará tu árbitro?") || "Árbitro";
+  save();
+  showGame();
+}
+
+function continueCareer() {
+  const saved = localStorage.getItem("refereeSimulatorSave");
+  if(!saved) return;
+  state = JSON.parse(saved);
+  showGame();
+}
+
+function backHome() {
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+
+function showGame() {
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  render();
+}
+
+function clamp(value) {
+  return Math.max(0,Math.min(100,value));
+}
+
+function statBox(label,value) {
+  return `<div class="stat">
+    <small>${label}</small>
+    <strong>${value}</strong>
+    <div class="bar"><span style="width:${clamp(value)}%"></span></div>
+  </div>`;
+}
+
+function render() {
+  document.getElementById("playerName").textContent=state.name;
+  document.getElementById("weekLabel").textContent=
+    "SEMANA "+state.week+" · DÍA "+(state.day+1)+" DE 3";
+  document.getElementById("category").textContent=categories[state.category];
+
+  document.getElementById("stats").innerHTML =
+    statBox("Reglamento",state.rules)+
+    statBox("Mecánica",state.mechanics)+
+    statBox("Control de partido",state.control)+
+    statBox("Preparación física",state.fitness)+
+    statBox("Profesionalismo",state.professional)+
+    statBox("Reputación",state.reputation)+
+    statBox("Experiencia (XP)",state.xp)+
+    statBox("Dinero",state.money);
+
+  renderEvent();
+
+  document.getElementById("history").innerHTML =
+    state.history.length
+    ? state.history.slice().reverse().map(x=>`<div class="log">${x}</div>`).join("")
+    : '<p class="muted">Todavía no tenés acontecimientos registrados.</p>';
+
+  document.getElementById("continueBtn").style.display =
+    localStorage.getItem("refereeSimulatorSave") ? "block":"none";
+}
+
+function renderEvent() {
+  const area=document.getElementById("eventArea");
+
+  if(state.day>=3) {
+    area.innerHTML=`
+      <h3>¡Semana completada!</h3>
+      <p class="muted">Terminaste tus acontecimientos de esta semana. Tu carrera continúa.</p>
+      <button onclick="nextWeek()">COMENZAR SEMANA ${state.week+1}</button>`;
+    return;
+  }
+
+  const event=events[(state.week*3+state.day-3+events.length*10)%events.length];
+
+  area.innerHTML=`
+    <span class="tag">ACONTECIMIENTO ${state.day+1} / 3</span>
+    <div class="event">
+      <h3>${event.title}</h3>
+      <p class="muted">${event.description}</p>
+    </div>
+    ${event.choices.map((c,i)=>`
+      <div class="choice" onclick="choose(${i})">
+        <strong>${c.title}</strong>
+        <p>${c.desc}</p>
+      </div>`).join("")}
+  `;
+}
+
+function choose(index) {
+  const event=events[(state.week*3+state.day-3+events.length*10)%events.length];
+  const choice=event.choices[index];
+
+  for(const [key,value] of Object.entries(choice.effects)) {
+    if(key==="matches") state.matches+=value;
+    else if(key in state) state[key]=clamp(state[key]+value);
+  }
+
+  const changes=Object.entries(choice.effects)
+    .map(([k,v])=>`${k}: ${v>0?"+":""}${v}`)
+    .join(" · ");
+
+  state.history.push(
+    `Semana ${state.week}: <b>${event.title}</b><br>
+    ${choice.title}<br><span class="muted">${changes}</span>`
+  );
+
+  state.day++;
+  save();
+  render();
+}
+
+function nextWeek() {
+  state.week++;
+  state.day=0;
+
+  // El paso del tiempo permite recuperar parte del desgaste.
+  state.fitness=clamp(state.fitness+5);
+
+  // Progresión de categoría por experiencia acumulada.
+  const thresholds=[0,120,280,500,800,1200];
+  let newCategory=0;
+  for(let i=1;i<thresholds.length;i++) {
+    if(state.xp>=thresholds[i]) newCategory=i;
+  }
+
+  if(newCategory>state.category) {
+    state.category=newCategory;
+    state.history.push(
+      `<b>¡ASCENSO!</b> Llegaste a ${categories[newCategory]}.`
+    );
+  }
+
+  save();
+  render();
+}
+
+function resetCareer() {
+  if(!confirm("¿Seguro que querés borrar tu carrera y comenzar de nuevo?")) return;
+  localStorage.removeItem("refereeSimulatorSave");
+  state=null;
+  backHome();
+}
+
+document.getElementById("continueBtn").style.display =
+  localStorage.getItem("refereeSimulatorSave") ? "block":"none";
+</script>
+</body>
+</html>
